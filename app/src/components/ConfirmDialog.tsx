@@ -1,4 +1,4 @@
-import React, { useRef, useId } from "react";
+import React, { useEffect, useRef, useId } from "react";
 import {
   Modal,
   View,
@@ -19,6 +19,7 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
   busy = false,
+  error,
 }: {
   visible: boolean;
   title: string;
@@ -27,9 +28,15 @@ export function ConfirmDialog({
   onConfirm: () => void;
   onCancel: () => void;
   busy?: boolean;
+  error?: string;
 }) {
   const descriptionId = useId();
   const cancelRef = useRef<View>(null);
+  useEffect(() => {
+    if (Platform.OS === "ios" && visible && error) {
+      AccessibilityInfo.announceForAccessibility(error);
+    }
+  }, [visible, error]);
   const focusCancel = () => {
     if (!cancelRef.current) return;
     if (Platform.OS === "web")
@@ -88,6 +95,15 @@ export function ConfirmDialog({
             >
               {description}
             </Text>
+            {error ? (
+              <Text
+                accessibilityRole="alert"
+                accessibilityLiveRegion="polite"
+                style={{ fontSize: 16, lineHeight: 25, color: c.error }}
+              >
+                {error}
+              </Text>
+            ) : null}
             <DialogAction
               ref={cancelRef}
               title="Continuar aqui"

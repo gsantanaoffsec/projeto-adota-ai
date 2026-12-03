@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, Image } from "react-native";
+import { View, Image } from "react-native";
 import { router } from "expo-router";
 import {
   Screen,
@@ -14,7 +14,18 @@ import { photos } from "../../components/PetCard";
 import { usePrototype } from "../../contexts/PrototypeContext";
 export default function Home() {
   const { city, setCity, orgs } = usePrototype();
-  const [error, setError] = useState("");
+  const [invalidAttempts, setInvalidAttempts] = useState(0);
+  const updateCity = (value: string) => {
+    setCity(value);
+    setInvalidAttempts(0);
+  };
+  const search = () => {
+    if (!city.trim()) {
+      setInvalidAttempts((attempts) => attempts + 1);
+      return;
+    }
+    router.push("/pets");
+  };
   return (
     <Screen>
       <View style={s.content}>
@@ -39,31 +50,23 @@ export default function Home() {
             label="Em qual cidade você quer adotar?"
             placeholder="Digite a cidade"
             value={city}
-            onChangeText={(value) => {
-              setCity(value);
-              setError("");
-            }}
-            error={error}
-            onSubmitEditing={() => {
-              if (city.trim()) router.push("/pets");
-              else setError("Informe uma cidade para buscar.");
-            }}
+            onChangeText={updateCity}
+            error={
+              invalidAttempts ? "Informe uma cidade para buscar." : undefined
+            }
+            focusOnError
+            focusRequest={invalidAttempts}
+            onSubmitEditing={search}
           />
           <Choices
             label="Cidades de demonstração"
             options={[...new Set(orgs.map((o) => o.city))]}
             value={city}
-            onChange={(value) => {
-              setCity(value);
-              setError("");
-            }}
+            onChange={updateCity}
           />
           <Button
             title="Encontrar meu novo amigo →"
-            onPress={() => {
-              if (!city.trim()) setError("Informe uma cidade para buscar.");
-              else router.push("/pets");
-            }}
+            onPress={search}
           />
           <Notice>
             Adoção com responsabilidade. Conheça o animal e os cuidados

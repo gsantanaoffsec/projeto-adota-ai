@@ -92,6 +92,7 @@ export default function Details() {
           description="Você sairá do AdotaAí para um serviço externo. O número desta demonstração é ilustrativo. Nenhuma mensagem será enviada automaticamente."
           confirmLabel="Abrir conversa externa"
           busy={busy}
+          error={error}
           onConfirm={open}
           onCancel={() => {
             setConfirm(false);
@@ -99,7 +100,6 @@ export default function Details() {
           }}
         />
         {info && <Notice announce>{info}</Notice>}
-        {error && <Notice error>{error}</Notice>}
       </View>
     </Screen>
   );
